@@ -1,3 +1,5 @@
+**1.1.0 IS NOT COMPATIBLE WITH MULTIPLAYER 0.5.4!! 1.2.0 WILL BRING COMPATIBILITY AND MULTIPLE UPGRADES!**
+
 # CustomAccessories — Gunsaw Mod  (R1.1.0)
 
 Designer: Johnny · Code: Claude (Sonnet 5.5) & ChatGPT (Codex - Luna 6)

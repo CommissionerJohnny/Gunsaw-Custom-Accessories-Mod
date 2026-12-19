@@ -1,13 +1,41 @@
-**1.1.0 IS NOT COMPATIBLE WITH MULTIPLAYER 0.5.4!! 1.2.0 WILL BRING COMPATIBILITY AND MULTIPLE UPGRADES!**
+# CustomAccessories — Gunsaw Mod  (R1.2.0)
 
-# CustomAccessories — Gunsaw Mod  (R1.1.0)
+*Designer: [Commissioner Johnny](https://github.com/CommissionerJohnny) — Code: Claude (Sonnet 5.5)*
 
-Designer: Johnny · Code: Claude (Sonnet 5.5) & ChatGPT (Codex - Luna 6)
+Source and releases: https://github.com/CommissionerJohnny/Gunsaw-Custom-Accessories-Mod
 
 A standalone accessories/equipment mod for **Gunsaw** (by Orsoniks).
 Compatible with BepInEx 5.x (Unity IL2CPP or Mono).
 
 ---
+
+## Release notes — R1.2.0
+
+- **Three new slots: Neck (scarf), Hands (gloves), Feet (boots).** An item.txt says `Category: Scarf`, `Gloves` or `Boots` (`Neck`, `Hands`, `Feet` work too); the art is `<CHARACTER>.png` as for every other item, drawn on the cells it lists under `Parts` (default: scarf = `UpTorso`, gloves = `HandF, HandB`, boots = `FootF, FootB`, extras such as `DownArmF` or `LegLowF` are just more cells). They are in the HUD, the starting-outfit menus (multiplayer and single player), the level editor's NPC outfit window (two rows of four tabs now), drops, NPC outfits, wear and damage, camouflage and the multiplayer sync. Peers on an older version simply do not see them.
+- **Level presets** keep working both ways. The old `caNpcOutfits` property still carries the five old slots exactly as before (so an older release reads the levels you save now, minus neck/hands/feet), and a new `caNpcOutfits2` property is written only when an NPC wears a neck, hands or feet item and carries all eight. A level without it loads as "no neck / hands / feet items"; saving it again in the editor writes whatever it needs, nothing has to be converted.
+- **`Renders: Infront | Behind`** in item.txt: layering between items of different slots that share a limb (see the item.txt reference). Shared with other players through the asset sync.
+- **Fixed: the scarf only appeared after an accessory change.** The automatic scarf was put on in the manager but the renderer was never asked to redraw, so it showed up at the next unrelated change (a drop or a pick-up). It redraws at once now. As a safety net the self-check also looks at My Scarf: if its band or ribbon was never built (or was destroyed) it is rebuilt, so a scarf that did not show after a level load comes back on its own instead of waiting for the next accessory change. The free scarf that vanishes with the dead body in brutal mode is not left lying around as a pick-up any more.
+- **Fixed: an error on every hit while a neck/hands/feet item was worn.** The per-slot hit weights had five entries for eight slots, so every hit that rolled over a worn scarf threw an IndexOutOfRangeException (also showing in the game's `BodyScript.Damaged`). The self-check also stopped retrying the My Scarf ("no sprite was built"): it has no sprite of ours to check.
+- **My Scarf** (the game's scarf in the colours you chose in the main menu; renamed from "Scarf"; its menu / HUD / ground icon is the band picture in the scarf colour you chose, redrawn when you change the colour). The player is given one whenever something else is not in the neck slot: at level start, after a body steal, after a respawn and after a reform (also in brutal mode). A neck item chosen in the starting outfit replaces the automatic one.
+- **Multiplayer: dropped items stay in the same place for everybody, and anybody can move them.** One machine at a time simulates an item (to begin with the one that dropped it, for crate and NPC drops the host) and sends its position and speed up to twenty times a second while it moves; every other machine follows it. The copies stay ordinary physics bodies, so telekinesis, the Crystal tongue and other forces can grab them (the game refuses to grab kinematic bodies). Whoever grabs or pulls an item takes it over, the way the multiplayer mod hands a prop to the player who touches it: a newer claim wins, on a tie the lower peer id, and the previous machine turns into a follower. An item that starts to move on one machine although nobody told it to (another mod's grapple, a blast) is taken over the same way. Both sides need this version (older ones keep the old behaviour).
+- **Fixed: art requests of the clothing art sharing were swallowed.** The new respawn-outfit setting message and the art "I need this" request used the same message number (7), and the respawn handler read first, so a player missing a pack never got its art. The respawn setting moved to its own number.
+- **`Ribbon:` takes up to eight colours** (`Ribbon: #FF2626, #FFDC26, #26FF97, ...`): the ribbon fades through them, first colour at the top, last at the tip. Shared with other players like the rest of the ribbon.
+- The starting-outfit slot filter cycles ALL, Head, Neck, Torso, Back, Hands, Legs, Feet, Tail; the editor's tab is called Neck.
+- **Ribbons on any item.** `Ribbon:`, `RibbonOffset:`, `RibbonLength:`, `RibbonWidth:` in an item.txt (see the reference). The ribbon uses the game's own scarf prefab for its look and its physics numbers, so it moves like the scarf; it is shared with other players together with the item.
+- **The game's scarf is now an item: "My Scarf" (Neck slot).** Built in, no files. The scarf the game adds whenever you take a body is removed and the item puts the same band and the same ribbon (your main-menu colours) back, built with the game's own pieces so the multiplayer mod keeps showing it to other players. It is put on automatically at the start when the neck slot is empty (`[Scarf] DefaultScarf`), so nothing looks different until you choose another neck item; take it off or swap it like any clothing. `[Scarf] ConvertVanillaScarf = false` leaves the game's scarf alone and hides the item.
+- **`/outfitnow`** (chat command, off at every game launch): unlocks the single-player starting outfit / weapon menus without the A ranks, and while it is on a finished level does not change its saved rank (campaign progress still advances).
+
+- **Same gun twice.** With a bag worn, a gun on the floor that you already carry is no longer eaten. It keeps the normal pick-up prompt and the pick-up key puts it into the empty bag slot. A four-armed character (Great Orange / Hybrid) dual wields the two copies, anybody else just carries a spare. Large guns are never doubled. The host also keeps the floor gun for a joined player who carries a copy (the host's own pick-up loop runs for every player's avatar and used to delete it). Putting the two copies next to each other in the slots is done by the four-arm plugins, not by this mod. Config: `[Bag] SameGunPickup`, `[Bag] SameGunMedium` (both on).
+  - **Just an overflow slot.** The bag slot only holds the spare. What a second copy means is up to the four-arm plugins (Great Orange / Hybrid): they find the copy in whatever slot it sits in, dual wield it and decide which gun the drop key drops. This mod no longer re-orders the weapon slots (an earlier build moved the medium gun into the bag slot to put the copies side by side); if the original is dropped, the copy moves to its own slot as before.
+  - **How the floor gun is kept.** While the game takes the ammo of such a copy, the carried copy is hidden from your weapon list for that one call (and put back right after), so the game, the multiplayer mod and QoL all treat you as somebody who does not carry that gun: you get the ammo, the gun stays. In a lobby the host is told to unload the floor gun, not to remove it. Nothing is skipped any more, so a joined client can no longer have the floor gun removed by the host about two seconds after walking up to it. `DebugLogging` logs "the floor copy of ... is gone" if one vanishes anyway.
+  - **Multiplayer.** The pick-up key goes through the game's own `AmmoGet`, so the multiplayer mod tells the host, and the host removes the floor gun for everybody. Players without this mod just see the gun disappear as if it was snatched, nobody gets a ghost gun, and no packet of ours is needed. Others with the four-arm plugin see the character holding both guns through that plugin's own sync. Off in Gun Game.
+- **One item per pick-up key press.** When a gun is in reach, the V press takes the gun (the game's own pick-up, the bag-slot overflow or a kept copy) and leaves the clothing for the next press; before, one press took both. If the gun does not react (the game or the multiplayer mod refuses it, Gun Game, somebody else took it first), the press goes to the clothing two frames later instead, so nobody stands there confused.
+- **A bag keeps the weapon that was in its slot.** Taking a bag off (Alt+V), swapping it for another bag, or having it dropped no longer throws the slot's weapon on the floor: the weapon, with its magazine, stays inside the dropped bag and goes back into the bag slot of whoever wears the bag next, also another player (it travels with the item, like the cargo hooks' contents). If the slot cannot take it (it is occupied, or the bag comes off again) it falls out as before; an NPC that takes the bag drops it where the bag lay. A bag that is swapped for another bag while a second bag is still worn keeps the weapon in the slot. Multiplayer: only while EVERY other player runs this version (the presence ping carries a feature level; otherwise the weapon falls to the ground like before). Config: `[Bag] KeepWeaponInDroppedBag` (on).
+- **Bags with contents stay for the players.** An NPC no longer picks up a dropped bag that holds building materials or a weapon (it would just make the contents vanish).
+- **Quick restart after dying now restores the starting outfit.** The dead body keeps calling `Death()` (once per dismembered limb) while the level is still on screen, i.e. during the load of the restart, and that marked the outfit lost / preserved again right after the restart had reset it, so the new level took the restart for a respawn. Deaths during a quick restart are ignored until the new level starts (10 s at most). Respawns (R, body swap) are unchanged: in brutal mode they still do not restore the outfit.
+- **Multiplayer 0.5.4.** The multiplayer mod added a trailing parameter to `TrySendSerialized` (our packet send no longer matched, so accessory sync would have been silently off) and to the lobby's `CreateToggle` (the starting-outfit toggles in the lobby would have failed to build). Both calls now fill in whatever trailing optional parameters exist; the lobby toggles are created with `registerSetting = false` (they are not multiplayer lobby settings). Everything else this mod reflects on was checked against 0.5.3 and 0.5.4.
+- With `DebugLogging` on, a hat that is built now logs the sizes involved (body, limb, hat, picture), to track the "hat a bit too large on the other player's screen" report.
+- The starting-outfit code now logs (with `DebugLogging` on) when the single-player starting outfit is not applied because the single-player menu is still locked.
 
 ## Release notes — R1.1.0
 
@@ -28,7 +56,7 @@ The BepInEx plugin manifest uses numeric version `1.1.0`; the CustomAccessories 
 
 | Feature | Detail |
 |---|---|
-| 5 equipment slots | Head · Torso · Back · Legs · Tail, all always visible |
+| 8 equipment slots | Head · Neck · Torso · Back · Hands · Legs · Feet · Tail, all always visible (Neck, Hands and Feet are new in R1.2.0) |
 | Drop from crates | Configurable 25 % chance per broken crate |
 | Drop from enemies | 15 % of NPCs spawn wearing an accessory; it drops on death |
 | Armor values | Each item can absorb a flat amount of incoming damage |
@@ -40,13 +68,13 @@ The BepInEx plugin manifest uses numeric version `1.1.0`; the CustomAccessories 
 ## Slot System
 
 ```
-[ Head ]  [ Torso ]  [ Back ]  [ Legs ]  [ Tail ]
-   Hat      Shirt     Backpack   Pants     Satchel / tail items
+[ Head ]  [ Neck ]  [ Torso ]  [ Back ]  [ Hands ]  [ Legs ]  [ Feet ]  [ Tail ]
+   Hat      Scarf     Shirt     Backpack   Gloves     Pants     Boots    Satchel / tail items
 ```
 
 Every category has its own fixed slot and every slot is always shown in the clothing HUD (the same order top to bottom).
 Equipping into an occupied slot drops the item that was there. The drop key drops worn
-items one at a time in HUD order: Head, Torso, Back, Legs, Tail.
+items one at a time in HUD order: Head, Neck, Torso, Back, Hands, Legs, Feet, Tail.
 
 ---
 
@@ -97,7 +125,7 @@ connection; lost pieces are asked for again. It works the way the multiplayer mo
 sent lossless (graffiti is reduced to 4 bits per colour), and the images are sent as raw pixels, so no image decoder ever runs on
 data from the network.
 
-* Needs CustomAccessories R1.0.0 on **both** ends. Pre-release builds before this ignore the new messages, and then the item just is not shown (as before).
+* Needs CustomAccessories R1.0.0 on **both** ends. Builds older than R1.0.0 ignore the new messages, and then the item just is not shown (as before).
 * Players **without CustomAccessories** still see no clothing at all: nothing of this mod runs on their machine.
 * Shared art lives in memory only, is never written to disk, is not droppable/pickable/saveable, and is gone when you leave the lobby.
 * Covers both kinds of items (one-image-per-item sheets and the older SpriteName/SubPart packs). Dropped items lying on the ground
@@ -215,7 +243,7 @@ item.txt:
 
 ```
 Name: My Vest
-Category: Shirt                // Hat | Shirt | Backpack | Pants | Tail
+Category: Shirt                // Hat | Shirt | Backpack | Pants | Tail | Scarf | Gloves | Boots   (Neck, Hands, Feet also work)
 ArmorValue: 3
 Health: 40                           // hits it takes; below half of it the damaged picture (<Character>_dmg.png) shows
 Camo: false                          // true = does not give a camouflaged character away
@@ -230,10 +258,27 @@ DropsFromNpcs: true
 IsBag: false
 Parts: UpTorso, Torso, ArmF, ArmB    // which cells are drawn (default depends on Category; "All" = everything)
 Behind: false                        // draw behind the body (default true for Backpack)
+Renders: Default                     // Infront | Behind | Default: layering against items of OTHER slots on the same limb (see below)
+Ribbon: #D41C2A, #FF8A00             // optional, ANY category: a trailing ribbon with the scarf's physics (start colour, optional end colour; "true" = your main-menu scarf colours)
+RibbonOffset: -2, 3                  // where the ribbon starts, in sprite pixels from the origin of the limb the item sits on (x to the right, y up)
+RibbonLength: 1.0                    // 0.2 - 4, how long the ribbon is (default 1 = like the scarf)
+RibbonWidth: 1.0                     // 0.2 - 4
 Material: Lit                        // Lit (default, shaded like the character) or Unlit (ignores room lighting)
 ```
 
-Default parts: Hat = Head; Shirt = UpTorso, Torso, both arms, hands; Backpack = UpTorso, Torso; Pants = Torso, legs, feet; Tail = Tail1-4.
+Default parts: Hat = Head; Shirt = UpTorso, Torso, both arms, hands; Backpack = UpTorso, Torso; Pants = Torso, legs, feet; Tail = Tail1-4;
+Scarf = UpTorso (the rigid part around the neck, drawn at the top of that cell); Gloves = HandF, HandB; Boots = FootF, FootB. A six-limbed rig's extra hands (HandF2 / HandB2) borrow the gloves' normal hand when you did not draw them. Add more cells with `Parts:` as usual
+(a boot that reaches up the shin: `Parts: FootF, FootB, LegLowF, LegLowB`; a long glove: `Parts: HandF, HandB, DownArmF, DownArmB`).
+
+**Ribbons (`Ribbon:`, any category).** A hat, a vest, a tail piece, a scarf: any item can trail a ribbon that moves like the game's scarf (it hangs, swings with the wearer, drags on the floor and floats in water). `Ribbon:` takes a start colour and an optional end colour (`#RRGGBB`, `#RRGGBBAA` or `r, g, b`), or a list of up to eight `#RRGGBB` colours that the ribbon fades through, or `true` for the colours the wearer chose for the game's own scarf. `RibbonOffset: x, y` moves its starting point, in sprite pixels from the origin of the limb the item sits on (the first cell in `Parts`; the head for a hat), so a pack can hang it from a collar, a hat brim or a belt. The ribbon travels with the item to the other players (art sharing); `Trail:` and `TrailOffset:` are accepted as other names. For a neck item this is the whole scarf: the rigid part around the neck is the item's picture (`Category: Scarf`, drawn on the `UpTorso` cell) and `Ribbon:` adds the trailing part.
+
+**Layering between slots (`Renders:`).** Items of different slots that draw on the same limb are stacked in a fixed order: legs and tail at the bottom, then the shirt, the back item, boots over the pants, gloves over the shirt, the neck piece on top. `Renders: Infront` moves one item in front of that order and `Renders: Behind` behind it, so the player's pants and boots can come from two different packs and still look right:
+
+- pants that are tucked into the boots: nothing to do (boots are over pants by default), or `Renders: Behind` on the pants;
+- pants that hang over the boots: `Renders: Infront` on the pants;
+- boots that always sit under whatever trousers are worn: `Renders: Behind` on the boots.
+
+When two items ask for the same thing, the default order decides between them. Limbs where no item uses `Renders:` keep exactly the layering they always had.
 Sprite sheets are drawn with the lit material so clothing darkens in dark rooms like the character does.
 For glowing pixels add `<CHARACTER>_glow.png` (same grid): it is drawn on top with the plain unlit material.
 
@@ -459,3 +504,49 @@ In the campaign's level select screen a **STARTING OUTFIT AND WEAPONS** button s
 Twice a second the mod also checks the body the game currently treats as yours: if something you wear is not really on it
 (never built, overlays destroyed, or the game re-sorted the limbs after the clothes went on) it is rebuilt, and the log
 says why (`[CA] Rebuilding '...' in slot N ...: reason`). A few attempts per item at most.
+
+---
+
+## Building
+
+```
+cd CustomAccessories
+# Set the two hint-path env vars OR edit CustomAccessories.csproj directly
+dotnet build -c Release
+```
+
+Output: `bin/Release/net46/CustomAccessories.dll`
+
+---
+
+## Disclaimer
+
+CustomAccessories lets players wear items that come from item packs, and in multiplayer it shows what every player wears, what the host
+hands out as starting outfits and what the NPCs wear. The pictures behind those items are made by their authors, not by this mod, and
+the mod does not check them. The authors of this mod are not responsible or liable for how any item or outfit looks, including outfits
+that are ugly, tasteless, offensive or inappropriate, that clash with a character or a level, or that spoil a screenshot, a video or a
+run, and that includes items other players wear and send you in a lobby (see *Multiplayer: shared clothing art*). What you install,
+what you wear and what you accept from other players is your own responsibility, and moderating a server is up to its host. You can
+switch the receiving of other players' art off with `ReceiveClothingArt` in the config.
+
+Item packs made by other people are their authors' work and come with their own terms. The license below covers this mod, not the packs
+you load into it; what you make with the item format is yours.
+
+The mod is provided "as is", without warranty of any kind. Use it at your own risk. It is an unofficial mod and has nothing to do with
+Orsoniks, the maker of Gunsaw.
+
+## AI disclaimer
+
+The code of this mod was written by an AI: **Claude (Sonnet 5.5)**, made by Anthropic, working from [Commissioner Johnny](https://github.com/CommissionerJohnny)'s design and from his play-testing and bug reports. The mod has been tested in play, but AI-written code can contain mistakes, so keep a backup of anything you care about and report bugs (with the log from `BepInEx/LogOutput.log`, and a verbose one if you can) rather than assuming they are intended.
+
+## License
+
+CustomAccessories is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International** license (CC BY-NC-SA 4.0), Copyright (c) 2026 Commissioner Johnny.
+
+In short: you may share and adapt it, as long as you give credit (including the credit to Claude (Sonnet 5.5) above), link to the license and say if you changed anything, do not use it commercially, and release anything you build from it under the same license. The license text is the only binding version: <https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode>. A summary and the license links are also in `LICENSE.txt`.
+
+## Credits
+
+Designer: **[Commissioner Johnny](https://github.com/CommissionerJohnny)**. Code: **Claude (Sonnet 5.5)**, an AI model by Anthropic. Gunsaw is made by Orsoniks. The multiplayer mod and the Custom Character mod are separate mods by their own authors.
+
+The source code is in this repository / the source zip. Repository: https://github.com/CommissionerJohnny/Gunsaw-Custom-Accessories-Mod

@@ -1,6 +1,6 @@
 # CustomAccessories — Gunsaw Mod  (R1.2.0)
 
-*Designer: [Commissioner Johnny](https://github.com/CommissionerJohnny) — Code: Claude (Sonnet 5.5)*
+*Designer: [Commissioner Johnny](https://github.com/CommissionerJohnny) — Code: Claude (Sonnet 5.5) & ChatGPT (Codex - Luna 6)*
 
 Source and releases: https://github.com/CommissionerJohnny/Gunsaw-Custom-Accessories-Mod
 

@@ -548,6 +548,6 @@ In short: you may share and adapt it, as long as you give credit (including the 
 
 ## Credits
 
-Designer: **[Commissioner Johnny](https://github.com/CommissionerJohnny)**. Code: **Claude (Sonnet 5.5)**, an AI model by Anthropic. Gunsaw is made by Orsoniks. The multiplayer mod and the Custom Character mod are separate mods by their own authors.
+Designer: **[Commissioner Johnny](https://github.com/CommissionerJohnny)**. Code: **Claude (Sonnet 5.5) & ChatGPT (Codex - Luna 6)**, an AI model by Anthropic and one by OpenAI. Gunsaw is made by Orsoniks. The multiplayer mod and the Custom Character mod are separate mods by their own authors.
 
 The source code is in this repository / the source zip. Repository: https://github.com/CommissionerJohnny/Gunsaw-Custom-Accessories-Mod

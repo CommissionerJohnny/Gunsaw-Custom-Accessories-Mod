@@ -1,6 +1,6 @@
 CustomAccessories (R1.2.0)
 Copyright (c) 2026 Commissioner Johnny (https://github.com/CommissionerJohnny)
-Code written by Claude (Sonnet 5.5), an AI model by Anthropic, from Commissioner Johnny's design.
+Code written by Claude (Sonnet 5.5) & ChatGPT (Codex - Luna 6), an AI model by Anthropic and one by OpenAI, from Commissioner Johnny's design.
 Repository: https://github.com/CommissionerJohnny/Gunsaw-Custom-Accessories-Mod
 
 This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0
